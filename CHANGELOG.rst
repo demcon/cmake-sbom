@@ -23,7 +23,19 @@ The format is based on `Keep a Changelog`_, and this project adheres to `Semanti
 Added
 `````
 
-...
+- ``CPE`` parameter to ``sbom_add(PACKAGE ...)`` to explicitly set a correct CPE for that
+  specific package.
+
+Fixed
+`````
+
+- Removed automatic injection of the auto-detected host platform CPE (an ``ExternalRef:
+  SECURITY cpe23Type`` with an ``o`` operating-system CPE) into compiler entries, the
+  project's own package, and every ``sbom_add(PACKAGE ...)`` entry. This CPE never
+  identified those packages correctly (a compiler, your project, or a dependency is not
+  the host operating system) and caused false positives in CPE-based vulnerability
+  scanners. The CPE external reference is now only added when explicitly specified via
+  the ``CPE`` parameter of ``sbom_generate()`` or ``sbom_add(PACKAGE ...)``.
 
 .. _Unreleased: https://github.com/DEMCON/cmake-sbom/compare/v1.5.0...HEAD
 

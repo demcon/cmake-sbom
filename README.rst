@@ -275,7 +275,8 @@ Generate the header of the SBOM, based on a standard template where the given de
 
 ``CPE``
    Common Platform Enumeration (CPE) for the generated package.
-   If not specified, ``sbom_generate()`` detects one automatically using ``cpe_detect()``.
+   If not specified, no ``ExternalRef: SECURITY cpe23Type`` is added to the generated package.
+   Only set this when you know the correct CPE that actually identifies the generated package itself; do not use ``cpe_detect()`` for this, as it detects the *host platform's* CPE (an operating system), which is a different thing than your package.
 
 ``SPDX_VERSION``
    SPDX version for the generated document.
@@ -412,6 +413,7 @@ Add something to the SBOM.
       PACKAGE <name>
       [DOWNLOAD_LOCATION <URL>]
       [EXTREF <ref>...]
+      [CPE <cpe>]
       [LICENSE <string>]
       [RELATIONSHIP <string>]
       [SPDXID <id>]
@@ -433,6 +435,11 @@ Add something to the SBOM.
 ``EXTREF``
    External references, such as security or package manager information.
    Refer to the `SPDX <SPDX_extref_>`_ specification for details.
+
+``CPE``
+   Common Platform Enumeration (CPE) that correctly identifies this specific package.
+   If not specified, no ``ExternalRef: SECURITY cpe23Type`` is added for this package.
+   Do not pass the host platform's CPE (e.g. from ``cpe_detect()``) here, as that would incorrectly imply this package is that operating system.
 
 ``LICENSE``
    License of the package.
