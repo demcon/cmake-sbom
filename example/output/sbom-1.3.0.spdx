@@ -11,7 +11,6 @@ Created: 2025-04-15T14:48:03Z
 
 PackageName: GNU
 SPDXID: SPDXRef-compiler
-ExternalRef: SECURITY cpe23Type cpe:2.3:o:canonical:ubuntu_linux:-:*:*:*:*:*:x86_64:*
 PackageVersion: 11.4.0
 PackageDownloadLocation: NOASSERTION
 PackageLicenseConcluded: NOASSERTION
@@ -27,7 +26,6 @@ RelationshipComment: <text>SPDXRef-Package-example-project is built by compiler 
 
 PackageName: example-project
 SPDXID: SPDXRef-Package-example-project
-ExternalRef: SECURITY cpe23Type cpe:2.3:o:canonical:ubuntu_linux:-:*:*:*:*:*:x86_64:*
 ExternalRef: PACKAGE-MANAGER purl pkg:generic/example-project@e4cd56a6fc81b9d6ccc866f90c1abdf8cb769322?download_url=https://github.com/DEMCON/cmake-sbom/example
 PackageVersion: 1.3.0
 PackageSupplier: Organization: Demcon

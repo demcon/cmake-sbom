@@ -145,14 +145,6 @@ PrimaryPackagePurpose: APPLICATION"
 		)
 	endif()
 
-	if("${SBOM_GENERATE_CPE}" STREQUAL "")
-		cpe_detect(OUTPUT SBOM_GENERATE_CPE)
-		if(DEFINED CMAKE_SUPPRESS_DEVELOPER_WARNINGS AND NOT
-								 CMAKE_SUPPRESS_DEVELOPER_WARNINGS
-		)
-			message(STATUS "Detected CPE: ${SBOM_GENERATE_CPE}")
-		endif()
-	endif()
 
 	if("${SBOM_GENERATE_LICENSE}" STREQUAL "")
 		set(SBOM_GENERATE_LICENSE "NOASSERTION")
@@ -235,6 +227,13 @@ ExternalRef: ${SBOM_GENERATE_EXTREF}"
 		)
 	endif()
 
+	set(cperef)
+	if(NOT "${SBOM_GENERATE_CPE}" STREQUAL "")
+		set(cperef "
+ExternalRef: SECURITY cpe23Type ${SBOM_GENERATE_CPE}"
+		)
+	endif()
+
 	string(REGEX REPLACE "[^A-Za-z0-9.]+" "-" SBOM_GENERATE_PROJECT "${SBOM_GENERATE_PROJECT}")
 	string(REGEX REPLACE "-+$" "" SBOM_GENERATE_PROJECT "${SBOM_GENERATE_PROJECT}")
 	# Prevent collision with other generated SPDXID with -[0-9]+ suffix.
@@ -283,7 +282,6 @@ ExternalRef: ${SBOM_GENERATE_EXTREF}"
 
 PackageName: ${CMAKE_${lang}_COMPILER_ID} (${lang} compiler)
 SPDXID: SPDXRef-compiler-${lang}
-ExternalRef: SECURITY cpe23Type ${SBOM_GENERATE_CPE}
 PackageVersion: ${CMAKE_${lang}_COMPILER_VERSION}
 PackageDownloadLocation: NOASSERTION
 PackageLicenseConcluded: NOASSERTION
@@ -316,8 +314,7 @@ from https://github.com/DEMCON/cmake-sbom</text>
 Created: ${NOW_UTC}${compilers}
 
 PackageName: ${PROJECT_NAME}
-SPDXID: SPDXRef-${SBOM_GENERATE_PROJECT}
-ExternalRef: SECURITY cpe23Type ${SBOM_GENERATE_CPE}${extref}
+SPDXID: SPDXRef-${SBOM_GENERATE_PROJECT}${cperef}${extref}
 PackageVersion: ${SBOM_GENERATE_VERSION}
 PackageSupplier: Organization: ${SBOM_GENERATE_SUPPLIER}
 PackageDownloadLocation: ${SBOM_GENERATE_DOWNLOAD_URL}
@@ -995,6 +992,7 @@ function(sbom_package)
 	    VERSION
 	    COMMIT
 	    LICENSE
+	    CPE
 	    DOWNLOAD_LOCATION
 	    RELATIONSHIP
 	    SPDXID
@@ -1087,12 +1085,17 @@ ExternalRef: ${_ref}"
 		)
 	endforeach()
 
+	if(NOT "${SBOM_PACKAGE_CPE}" STREQUAL "")
+		set(_fields "${_fields}
+ExternalRef: SECURITY cpe23Type ${SBOM_PACKAGE_CPE}"
+		)
+	endif()
+
 	get_property(_sbom_id GLOBAL PROPERTY sbom_id)
 	if("${_sbom_id}" STREQUAL "")
 		message(FATAL_ERROR "Call sbom_generate() first")
 	endif()
 	get_property(_sbom GLOBAL PROPERTY sbom_${_sbom_id}_filename)
-	get_property(_sbom_cpe GLOBAL PROPERTY sbom_${_sbom_id}_cpe)
 	get_property(_sbom_project GLOBAL PROPERTY sbom_${_sbom_id}_project)
 
 	if("${SBOM_PACKAGE_RELATIONSHIP}" STREQUAL "")
@@ -1114,7 +1117,6 @@ ExternalRef: ${_ref}"
 \"
 PackageName: ${SBOM_PACKAGE_PACKAGE}
 SPDXID: ${SBOM_PACKAGE_SPDXID}
-ExternalRef: SECURITY cpe23Type ${_sbom_cpe}
 PackageDownloadLocation: ${SBOM_PACKAGE_DOWNLOAD_LOCATION}
 PackageLicenseDeclared: NOASSERTION
 PackageCopyrightText: ${SBOM_PACKAGE_COPYRIGHT}
